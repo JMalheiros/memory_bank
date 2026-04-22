@@ -30,7 +30,51 @@ module V1
       list(type).find { |e| e.slug == slug }
     end
 
+    def upsert(type, slug, description:, body:)
+      entries = list(type)
+      now     = Time.current.utc
+      index   = entries.index { |e| e.slug == slug }
+
+      if index
+        existing = entries[index]
+        entries[index] = MemoryEntry.new(
+          slug: slug,
+          description: description,
+          body: body,
+          saved_at: existing.saved_at,
+          updated_at: now
+        )
+      else
+        entries << MemoryEntry.new(
+          slug: slug,
+          description: description,
+          body: body,
+          saved_at: now,
+          updated_at: nil
+        )
+      end
+
+      write(type, entries)
+      entries.find { |e| e.slug == slug }
+    end
+
     private
+
+    def write(type, entries)
+      path = path_for(type)
+      FileUtils.mkdir_p(path.dirname)
+      content = HEADERS.fetch(type).dup + "\n" + entries.map { |e| render(e) }.join("\n")
+      File.atomic_write(path.to_s) { |f| f.write(content) }
+    end
+
+    def render(entry)
+      lines = ["## #{entry.slug}", "",
+               "- **Description:** #{entry.description}",
+               "- **Saved:** #{entry.saved_at.utc.iso8601}"]
+      lines << "- **Updated:** #{entry.updated_at.utc.iso8601}" if entry.updated_at
+      lines << "" << entry.body.strip << ""
+      lines.join("\n")
+    end
 
     ENTRY_REGEX = /\A\s*-\s+\*\*Description:\*\*\s*(?<desc>.+?)\s*$\s*-\s+\*\*Saved:\*\*\s*(?<saved>\S+)\s*$(?:\s*-\s+\*\*Updated:\*\*\s*(?<updated>\S+)\s*$)?/m
 

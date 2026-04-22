@@ -2,6 +2,7 @@ require "test_helper"
 
 class V1::MemoryStoreTest < ActiveSupport::TestCase
   include MemoryStoreHelper
+  include ActiveSupport::Testing::TimeHelpers
 
   test "knows the four types" do
     assert_equal %i[user feedback project reference], V1::MemoryStore::TYPES
@@ -77,6 +78,46 @@ class V1::MemoryStoreTest < ActiveSupport::TestCase
       store = V1::MemoryStore.new
       assert_equal "terse", store.find(:feedback, "terse").slug
       assert_nil store.find(:feedback, "missing")
+    end
+  end
+
+  test "upsert appends a new entry when slug is new" do
+    with_tmp_memory_root do |root|
+      store = V1::MemoryStore.new
+      freeze_time = Time.utc(2026, 4, 22, 14, 53)
+      travel_to(freeze_time) do
+        entry = store.upsert(:user, "role",
+                             description: "Senior Ruby engineer",
+                             body: "Works at Codeminer42.")
+        assert_equal "role", entry.slug
+        assert_equal freeze_time, entry.saved_at
+        assert_nil entry.updated_at
+      end
+
+      raw = root.join("user.md").read
+      assert_includes raw, "# User memories"
+      assert_includes raw, "## role"
+      assert_includes raw, "- **Saved:** 2026-04-22T14:53:00Z"
+      assert_includes raw, "Works at Codeminer42."
+    end
+  end
+
+  test "upsert replaces body and bumps updated when slug exists" do
+    with_tmp_memory_root do
+      store = V1::MemoryStore.new
+      travel_to(Time.utc(2026, 4, 22, 14, 53)) do
+        store.upsert(:user, "role", description: "Senior", body: "Old.")
+      end
+      travel_to(Time.utc(2026, 4, 22, 15, 10)) do
+        entry = store.upsert(:user, "role", description: "Senior engineer", body: "New.")
+        assert_equal Time.utc(2026, 4, 22, 14, 53), entry.saved_at
+        assert_equal Time.utc(2026, 4, 22, 15, 10), entry.updated_at
+      end
+
+      entries = store.list(:user)
+      assert_equal 1, entries.size
+      assert_equal "New.", entries.first.body.strip
+      assert_equal "Senior engineer", entries.first.description
     end
   end
 end
