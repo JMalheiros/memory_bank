@@ -1,0 +1,9 @@
+<%= turbo_stream.append "messages" do %>
+  <%= render "v1/chats/message", message: @user_message %>
+<% end %>
+<%= turbo_stream.append "messages" do %>
+  <%= render "v1/chats/message", message: @assistant_message %>
+<% end %>
+<%= turbo_stream.replace "memories-panel" do %>
+  <%= render "v1/memories/panel", memories: @memories %>
+<% end %>
