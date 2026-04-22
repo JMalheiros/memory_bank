@@ -1,7 +1,13 @@
 RubyLLM.configure do |config|
-  config.openai_api_key = ENV.fetch("OPENAI_API_KEY", Rails.application.credentials.dig(:openai_api_key))
-  # config.default_model = "gpt-5-nano"
-
-  # Use the new association-based acts_as API (recommended)
+  api_key = Rails.application.credentials.dig(:gemini, :api_key)
+  if api_key.blank?
+    Rails.logger.warn(
+      "[ruby_llm] Gemini API key not configured. " \
+      "V1 chat will fail until you run `bin/rails credentials:edit` " \
+      "and add gemini.api_key."
+    )
+  end
+  config.gemini_api_key = api_key
+  config.default_model  = "gemini-2.5-flash"
   config.use_new_acts_as = true
 end
