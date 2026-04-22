@@ -17,6 +17,11 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # The initializer test nils gemini_api_key to assert the warning path.
+    # Guarantee every other test sees a non-blank placeholder so Chat.create!
+    # can resolve the Gemini provider.
+    setup do
+      RubyLLM.config.gemini_api_key = "test-gemini-key" if RubyLLM.config.gemini_api_key.blank?
+    end
   end
 end
