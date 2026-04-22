@@ -1,0 +1,11 @@
+<aside class="drawer" hidden data-memory-drawer-target="drawer">
+  <%= form_with url: v1_memories_path, method: :post, data: { memory_drawer_target: "form" } do |f| %>
+    <%= f.hidden_field :type, data: { memory_drawer_target: "typeField" } %>
+    <%= f.label :slug %><%= f.text_field :slug, data: { memory_drawer_target: "slugField" } %>
+    <%= f.label :description %><%= f.text_field :description, data: { memory_drawer_target: "descField" } %>
+    <%= f.label :body %><%= f.text_area :body, data: { memory_drawer_target: "bodyField" } %>
+    <%= f.submit "Save" %>
+    <button type="button" data-action="memory-drawer#close">Cancel</button>
+    <button type="button" data-action="memory-drawer#deleteEntry">Delete</button>
+  <% end %>
+</aside>

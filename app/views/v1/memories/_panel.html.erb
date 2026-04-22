@@ -1,13 +1,12 @@
-<section id="memories-panel">
+<section id="memories-panel" data-controller="memory-drawer">
   <% V1::MemoryStore::TYPES.each do |type| %>
     <details open>
       <summary><strong><%= type.to_s.capitalize %></strong></summary>
       <% Array(memories[type]).each do |entry| %>
-        <article class="memory-entry" data-type="<%= type %>" data-slug="<%= entry.slug %>">
-          <strong><%= entry.slug %></strong>
-          <p><%= entry.description %></p>
-        </article>
+        <%= render "v1/memories/entry", type: type, entry: entry %>
       <% end %>
+      <%= render "v1/memories/drawer", type: type, entry: nil %>
+      <button type="button" data-action="memory-drawer#openNew" data-type="<%= type %>">+ New</button>
     </details>
   <% end %>
 </section>
