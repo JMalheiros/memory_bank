@@ -3,6 +3,10 @@ require_relative "../config/environment"
 require "rails/test_help"
 require "mocha/minitest"
 
+# Tests never hit the real Gemini API (see RubyLLMStub), but provider
+# initialisation still checks the key is present when a Chat is saved.
+RubyLLM.config.gemini_api_key = "test-gemini-key" if RubyLLM.config.gemini_api_key.blank?
+
 Dir[Rails.root.join("test/support/**/*.rb")].each { |f| require f }
 
 module ActiveSupport
