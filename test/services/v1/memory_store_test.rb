@@ -120,4 +120,20 @@ class V1::MemoryStoreTest < ActiveSupport::TestCase
       assert_equal "Senior engineer", entries.first.description
     end
   end
+
+  test "delete removes an existing entry and returns true" do
+    with_tmp_memory_root do
+      store = V1::MemoryStore.new
+      store.upsert(:user, "role", description: "x", body: "y")
+      store.upsert(:user, "interests", description: "a", body: "b")
+      assert store.delete(:user, "role")
+      assert_equal ["interests"], store.list(:user).map(&:slug)
+    end
+  end
+
+  test "delete returns false when slug is missing" do
+    with_tmp_memory_root do
+      refute V1::MemoryStore.new.delete(:user, "ghost")
+    end
+  end
 end

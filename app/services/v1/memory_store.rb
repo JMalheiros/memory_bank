@@ -58,6 +58,15 @@ module V1
       entries.find { |e| e.slug == slug }
     end
 
+    def delete(type, slug)
+      entries = list(type)
+      before  = entries.size
+      entries = entries.reject { |e| e.slug == slug }
+      return false if entries.size == before
+      write(type, entries)
+      true
+    end
+
     private
 
     def write(type, entries)
