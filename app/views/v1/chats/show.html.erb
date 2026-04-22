@@ -1,0 +1,16 @@
+<section class="chats-list">
+  <%= render "sidebar", chats: @chats, current_chat: @chat %>
+  <%= button_to "New chat", v1_chats_path, method: :post %>
+</section>
+
+<section class="chat-thread" id="chat-thread">
+  <%= turbo_stream_from dom_id(@chat) %>
+  <div id="messages">
+    <%= render partial: "message", collection: @messages, as: :message %>
+  </div>
+  <%= render "composer", chat: @chat %>
+</section>
+
+<aside class="memories-panel" id="memories-panel">
+  <%= render "v1/memories/panel", memories: @memories %>
+</aside>

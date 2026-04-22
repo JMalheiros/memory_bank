@@ -1,0 +1,6 @@
+<span class="tool-call-chip">
+  <%= tool_call.name %>
+  <% if tool_call.arguments["type"] && tool_call.arguments["slug"] %>
+    → <%= tool_call.arguments["type"] %>/<%= tool_call.arguments["slug"] %>
+  <% end %>
+</span>
