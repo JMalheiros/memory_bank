@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_22_184336) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_22_214111) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -47,6 +47,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_22_184336) do
     t.string "version", default: "v1", null: false
     t.index ["model_id"], name: "index_chats_on_model_id"
     t.index ["version"], name: "index_chats_on_version"
+  end
+
+  create_table "consolidation_events", force: :cascade do |t|
+    t.integer "chat_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "deletes_count", default: 0, null: false
+    t.text "error"
+    t.integer "saves_count", default: 0, null: false
+    t.json "summary_operations", default: [], null: false
+    t.datetime "updated_at", null: false
+    t.integer "updates_count", default: 0, null: false
+    t.integer "user_message_count", null: false
+    t.index ["chat_id", "created_at"], name: "index_consolidation_events_on_chat_id_and_created_at"
+    t.index ["chat_id", "user_message_count"], name: "index_consolidation_events_on_chat_id_and_user_message_count", unique: true
+    t.index ["chat_id"], name: "index_consolidation_events_on_chat_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -107,6 +122,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_22_184336) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "chats", "models"
+  add_foreign_key "consolidation_events", "chats"
   add_foreign_key "messages", "chats"
   add_foreign_key "messages", "models"
   add_foreign_key "messages", "tool_calls"
