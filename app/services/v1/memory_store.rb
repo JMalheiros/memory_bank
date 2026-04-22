@@ -67,6 +67,30 @@ module V1
       true
     end
 
+    def load_all
+      TYPES.to_h { |t| [t, list(t)] }
+    end
+
+    def render_for_prompt
+      lines = []
+      load_all.each do |type, entries|
+        lines << "## #{type}"
+        if entries.empty?
+          lines << "_(none)_"
+        else
+          entries.each do |e|
+            lines << "### #{e.slug}"
+            lines << "_#{e.description}_"
+            lines << ""
+            lines << e.body.strip
+            lines << ""
+          end
+        end
+        lines << ""
+      end
+      lines.join("\n").rstrip + "\n"
+    end
+
     private
 
     def write(type, entries)

@@ -136,4 +136,30 @@ class V1::MemoryStoreTest < ActiveSupport::TestCase
       refute V1::MemoryStore.new.delete(:user, "ghost")
     end
   end
+
+  test "load_all returns hash keyed by type" do
+    with_tmp_memory_root do
+      store = V1::MemoryStore.new
+      store.upsert(:user, "role", description: "r", body: "b")
+      all = store.load_all
+      assert_equal V1::MemoryStore::TYPES, all.keys
+      assert_equal 1, all[:user].size
+      assert_equal [], all[:feedback]
+    end
+  end
+
+  test "render_for_prompt emits sections with slug, description, body" do
+    with_tmp_memory_root do
+      store = V1::MemoryStore.new
+      store.upsert(:user, "role", description: "Senior Ruby engineer", body: "Works at CM42.")
+      rendered = store.render_for_prompt
+
+      assert_includes rendered, "## user"
+      assert_includes rendered, "### role"
+      assert_includes rendered, "Senior Ruby engineer"
+      assert_includes rendered, "Works at CM42."
+      assert_includes rendered, "## feedback"
+      assert_includes rendered, "_(none)_"
+    end
+  end
 end
