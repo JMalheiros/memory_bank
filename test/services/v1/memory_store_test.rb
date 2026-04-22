@@ -162,4 +162,60 @@ class V1::MemoryStoreTest < ActiveSupport::TestCase
       assert_includes rendered, "_(none)_"
     end
   end
+
+  test "parser keeps first of duplicated slugs and logs a warning" do
+    with_tmp_memory_root do |root|
+      root.join("user.md").write(<<~MD)
+        # User memories
+
+        ## role
+
+        - **Description:** First
+        - **Saved:** 2026-04-22T14:53:00Z
+
+        First body.
+
+        ## role
+
+        - **Description:** Second
+        - **Saved:** 2026-04-22T15:00:00Z
+
+        Second body.
+      MD
+
+      io = StringIO.new
+      prior = Rails.logger
+      Rails.logger = Logger.new(io)
+      begin
+        entries = V1::MemoryStore.new.list(:user)
+        assert_equal 1, entries.size
+        assert_equal "First", entries.first.description
+      ensure
+        Rails.logger = prior
+      end
+      assert_match(/duplicate slug/, io.string)
+    end
+  end
+
+  test "parser skips malformed block and keeps the rest" do
+    with_tmp_memory_root do |root|
+      root.join("user.md").write(<<~MD)
+        # User memories
+
+        ## broken
+
+        not a valid metadata block.
+
+        ## ok
+
+        - **Description:** Fine
+        - **Saved:** 2026-04-22T14:53:00Z
+
+        Body.
+      MD
+
+      entries = V1::MemoryStore.new.list(:user)
+      assert_equal ["ok"], entries.map(&:slug)
+    end
+  end
 end
