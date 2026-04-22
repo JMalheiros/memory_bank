@@ -3,6 +3,8 @@ require_relative "../config/environment"
 require "rails/test_help"
 require "mocha/minitest"
 
+Dir[Rails.root.join("test/support/**/*.rb")].each { |f| require f }
+
 module ActiveSupport
   class TestCase
     # Run tests in parallel with specified workers
