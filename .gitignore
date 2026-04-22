@@ -24,9 +24,13 @@
 # Ignore storage (uploaded files in development and any SQLite databases).
 /storage/*
 !/storage/.keep
+!/storage/memory/
 /tmp/storage/*
 !/tmp/storage/
 !/tmp/storage/.keep
+
+# Per-machine memory contents (keep the dir via .keep)
+/storage/memory/*.md
 
 /public/assets
 

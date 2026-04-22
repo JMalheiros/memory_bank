@@ -16,6 +16,9 @@ module MemoryBank
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # Memory Bank V1: where Markdown memory files live on disk.
+    config.x.memory_bank.v1_root = Rails.root.join("storage/memory")
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files
