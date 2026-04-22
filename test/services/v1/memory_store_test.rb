@@ -24,4 +24,59 @@ class V1::MemoryStoreTest < ActiveSupport::TestCase
       assert_equal [], V1::MemoryStore.new.list(:user)
     end
   end
+
+  test "parses a file with two entries" do
+    with_tmp_memory_root do |root|
+      root.join("user.md").write(<<~MD)
+        # User memories
+
+        Who the user is.
+
+        ## role
+
+        - **Description:** Senior Ruby engineer
+        - **Saved:** 2026-04-22T14:53:00Z
+
+        Works at Codeminer42. Deep Rails expertise.
+
+        ## interests
+
+        - **Description:** Hobbies and interests
+        - **Saved:** 2026-04-22T15:00:00Z
+        - **Updated:** 2026-04-22T15:10:00Z
+
+        Enjoys climbing and coffee.
+      MD
+
+      entries = V1::MemoryStore.new.list(:user)
+      assert_equal %w[role interests], entries.map(&:slug)
+
+      role = entries.first
+      assert_equal "Senior Ruby engineer", role.description
+      assert_equal "Works at Codeminer42. Deep Rails expertise.", role.body.strip
+      assert_equal Time.utc(2026, 4, 22, 14, 53), role.saved_at
+      assert_nil role.updated_at
+
+      interests = entries.last
+      assert_equal Time.utc(2026, 4, 22, 15, 10), interests.updated_at
+    end
+  end
+
+  test "find returns entry by slug or nil" do
+    with_tmp_memory_root do |root|
+      root.join("feedback.md").write(<<~MD)
+        # Feedback
+
+        ## terse
+
+        - **Description:** Likes short answers
+        - **Saved:** 2026-04-22T14:53:00Z
+
+        No trailing summaries.
+      MD
+      store = V1::MemoryStore.new
+      assert_equal "terse", store.find(:feedback, "terse").slug
+      assert_nil store.find(:feedback, "missing")
+    end
+  end
 end
