@@ -1,0 +1,5 @@
+<%= turbo_stream.append "messages" do %>
+  <div class="message assistant error">
+    <p>Gemini request failed: <%= @error %>.</p>
+  </div>
+<% end %>
