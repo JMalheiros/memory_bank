@@ -32,3 +32,35 @@ class RubyLLMStubTest < ActiveSupport::TestCase
     end
   end
 end
+
+class RubyLLMStubConsolidationTest < ActiveSupport::TestCase
+  include MemoryStoreHelper
+
+  teardown { RubyLLMStub.reset_consolidation!(V2::ConsolidationAgent) }
+
+  test "script_consolidation runs scripted tool calls and returns aggregated counts" do
+    with_tmp_memory_root do
+      V1::MemoryStore.new.upsert(:user, "old", description: "d", body: "stale")
+      chat = Chat.create!(version: "v2")
+
+      RubyLLMStub.script_consolidation(V2::ConsolidationAgent) do |t|
+        t.tool_call V2::Tools::SaveMemory, type: "user", slug: "role",
+                    description: "Senior Ruby engineer", body: "Works at CM42."
+        t.tool_call V2::Tools::DeleteMemory, type: "user", slug: "old"
+      end
+
+      result = V2::ConsolidationAgent.consolidate!(chat: chat, boundary: 15)
+
+      assert_equal 1, result[:saves_count]
+      assert_equal 0, result[:updates_count]
+      assert_equal 1, result[:deletes_count]
+      assert_equal "role", V1::MemoryStore.new.find(:user, "role").slug
+      assert_nil V1::MemoryStore.new.find(:user, "old")
+
+      ops = result[:summary_operations]
+      assert_equal 2, ops.size
+      assert(ops.any? { |o| o[:op] == "save"   && o[:slug] == "role" })
+      assert(ops.any? { |o| o[:op] == "delete" && o[:slug] == "old"  })
+    end
+  end
+end

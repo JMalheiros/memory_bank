@@ -57,6 +57,7 @@ module RubyLLMStub
   end
 
   @scripts = {}
+  @consolidation_scripts = {}
 
   class << self
     def script(agent_class, &block)
@@ -80,5 +81,49 @@ module RubyLLMStub
     end
 
     def scripts = @scripts
+
+    def script_consolidation(agent_class, &block)
+      turn = Turn.new
+      block.call(turn)
+      @consolidation_scripts[agent_class] = turn
+
+      unless agent_class.singleton_class.method_defined?(:__original_consolidate!)
+        agent_class.singleton_class.send(:alias_method, :__original_consolidate!, :consolidate!)
+      end
+
+      agent_class.define_singleton_method(:consolidate!) do |chat:, boundary:|
+        turn    = RubyLLMStub.consolidation_scripts[agent_class]
+        results = turn.tool_calls.map { |tc| tc[:tool_class].new.execute(**tc[:args]) }
+        RubyLLMStub.aggregate(results)
+      end
+    end
+
+    def reset_consolidation!(agent_class)
+      @consolidation_scripts.delete(agent_class)
+      if agent_class.singleton_class.method_defined?(:__original_consolidate!)
+        agent_class.singleton_class.send(:alias_method, :consolidate!, :__original_consolidate!)
+        agent_class.singleton_class.send(:remove_method, :__original_consolidate!)
+      end
+    end
+
+    def consolidation_scripts = @consolidation_scripts
+
+    # Mirrors V2::ConsolidationAgent.aggregate so tests never depend on real LLM output.
+    def aggregate(results)
+      saves   = results.count { |r| r[:ok] && r[:created] == true }
+      updates = results.count { |r| r[:ok] && r[:created] == false && !r[:skipped] && r.key?(:created) }
+      deletes = results.count { |r| r[:ok] && !r.key?(:created) }
+
+      operations = results.select { |r| r[:ok] }.map do |r|
+        op = if r.key?(:created)
+          r[:skipped] ? nil : (r[:created] ? "save" : "update")
+        else
+          "delete"
+        end
+        op && {op: op, type: r[:type], slug: r[:slug]}
+      end.compact
+
+      {saves_count: saves, updates_count: updates, deletes_count: deletes, summary_operations: operations}
+    end
   end
 end
