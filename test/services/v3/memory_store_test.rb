@@ -191,4 +191,35 @@ class V3::MemoryStoreTest < ActiveSupport::TestCase
     result[:memory].update_column(:updated_at, 2.days.ago)
     assert_match(/2d ago/, store.render_index_for_prompt)
   end
+
+  test "render_subset_for_prompt renders full bodies for given subset, grouped by type" do
+    store = V3::MemoryStore.new
+    store.upsert(:user,    "role",    description: "Senior dev", body: "USER_BODY",    provenance: nil)
+    store.upsert(:project, "roadmap", description: "Q2",         body: "PROJECT_BODY", provenance: nil)
+    store.upsert(:feedback, "never", description: "nope",         body: "EXCLUDED",     provenance: nil)
+
+    subset = Memory.where(type_tag: %w[user project])
+    output = store.render_subset_for_prompt(subset)
+
+    assert_includes output, "USER_BODY"
+    assert_includes output, "PROJECT_BODY"
+    refute_includes output, "EXCLUDED"
+    assert_includes output, "## user"
+    assert_includes output, "## project"
+  end
+
+  test "render_subset_for_prompt accepts an Array of Memory records" do
+    store = V3::MemoryStore.new
+    result = store.upsert(:user, "role", description: "d", body: "ARRAY_BODY", provenance: nil)
+
+    output = store.render_subset_for_prompt([result[:memory]])
+
+    assert_includes output, "ARRAY_BODY"
+  end
+
+  test "render_subset_for_prompt returns sensible output for empty subset" do
+    output = V3::MemoryStore.new.render_subset_for_prompt([])
+    assert_kind_of String, output
+    refute_includes output, "SECRET"
+  end
 end

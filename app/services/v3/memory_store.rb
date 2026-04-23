@@ -81,6 +81,27 @@ module V3
       lines.join("\n").rstrip + "\n"
     end
 
+    def render_subset_for_prompt(subset)
+      grouped = Array(subset).group_by { |m| m.type_tag }
+
+      lines = []
+      Memory::TYPES.each do |type|
+        entries = (grouped[type] || []).sort_by(&:slug)
+        next if entries.empty?
+
+        lines << "## #{type}"
+        entries.each do |e|
+          lines << "### #{e.slug}"
+          lines << "_#{e.description}_"
+          lines << ""
+          lines << e.body.to_s.strip
+          lines << ""
+        end
+        lines << ""
+      end
+      lines.join("\n").rstrip + "\n"
+    end
+
     private
 
     def format_recency(timestamp)
