@@ -54,3 +54,26 @@ class MemoryTest < ActiveSupport::TestCase
     assert_nil memory.last_updated_by_chat_id
   end
 end
+
+class MemoryProvenanceCascadeTest < ActiveSupport::TestCase
+  test "chat deletion nullifies created_by_chat_id" do
+    chat = Chat.create!(version: "v3")
+    memory = Memory.create!(type_tag: "user", slug: "s", description: "d", body: "b",
+                            created_by_chat: chat, last_updated_by_chat: chat)
+    chat.destroy
+    memory.reload
+    assert_nil memory.created_by_chat_id
+    assert_nil memory.last_updated_by_chat_id
+  end
+
+  test "message deletion nullifies created_by_message_id" do
+    chat    = Chat.create!(version: "v3")
+    message = chat.messages.create!(role: "user", content: "hi")
+    memory  = Memory.create!(type_tag: "user", slug: "s", description: "d", body: "b",
+                             created_by_message: message, last_updated_by_message: message)
+    message.destroy
+    memory.reload
+    assert_nil memory.created_by_message_id
+    assert_nil memory.last_updated_by_message_id
+  end
+end
