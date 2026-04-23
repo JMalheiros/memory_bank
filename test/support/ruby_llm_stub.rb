@@ -1,18 +1,6 @@
 require "ostruct"
 require "securerandom"
 
-# Replaces V1::ChatAgent.find with a scripted stub so controller and system
-# tests never hit the real LLM. Usage:
-#
-#   RubyLLMStub.script(V1::ChatAgent) do |turn|
-#     turn.tool_call V1::Tools::SaveMemory, type: "user", slug: "role",
-#                    description: "Senior Ruby engineer", body: "Works at CM42."
-#     turn.reply "Saved that to your user memories."
-#   end
-#
-#   V1::ChatAgent.find(chat.id).ask("...")  # runs the script; no network call
-#
-# Call RubyLLMStub.reset!(V1::ChatAgent) in teardown.
 module RubyLLMStub
   class Turn
     attr_reader :tool_calls, :final_reply
@@ -36,11 +24,11 @@ module RubyLLMStub
     end
 
     def ask(content)
-      @chat.messages.create!(role: "user", content: content)
+      user_message = @chat.messages.create!(role: "user", content: content)
 
       assistant = @chat.messages.create!(role: "assistant", content: @script.final_reply)
       @script.tool_calls.each do |tc|
-        tool = tc[:tool_class].new
+        tool = RubyLLMStub.build_tool(tc[:tool_class], chat: @chat, message: user_message)
         tool.execute(**tc[:args])
         assistant.tool_calls.create!(
           tool_call_id: "call_#{SecureRandom.hex(8)}",
@@ -93,7 +81,11 @@ module RubyLLMStub
 
       agent_class.define_singleton_method(:consolidate!) do |chat:, boundary:|
         turn    = RubyLLMStub.consolidation_scripts[agent_class]
-        results = turn.tool_calls.map { |tc| tc[:tool_class].new.execute(**tc[:args]) }
+        boundary_msg = agent_class.respond_to?(:boundary_message) ? agent_class.boundary_message(chat: chat, boundary: boundary) : nil
+        results = turn.tool_calls.map do |tc|
+          tool = RubyLLMStub.build_tool(tc[:tool_class], chat: chat, message: boundary_msg)
+          tool.execute(**tc[:args])
+        end
         RubyLLMStub.aggregate(results)
       end
     end
@@ -108,7 +100,19 @@ module RubyLLMStub
 
     def consolidation_scripts = @consolidation_scripts
 
-    # Mirrors V2::ConsolidationAgent.aggregate so tests never depend on real LLM output.
+    # Constructs a tool instance, passing `provenance:` only when the tool's
+    # initializer accepts that kwarg. Backward-compatible with V1/V2 tools
+    # whose `initialize` takes no arguments.
+    def build_tool(tool_class, chat:, message:)
+      params = tool_class.instance_method(:initialize).parameters
+      if params.any? { |_, name| name == :provenance }
+        tool_class.new(provenance: -> { {chat_id: chat&.id, message_id: message&.id} })
+      else
+        tool_class.new
+      end
+    end
+
+    # Mirrors V2/V3 ConsolidationAgent.aggregate so tests never depend on real LLM output.
     def aggregate(results)
       saves   = results.count { |r| r[:ok] && r[:created] == true }
       updates = results.count { |r| r[:ok] && r[:created] == false && !r[:skipped] && r.key?(:created) }
