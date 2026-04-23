@@ -113,4 +113,82 @@ class V3::MemoryStoreTest < ActiveSupport::TestCase
       refute result[:created]
     end
   end
+
+  test "render_index_for_prompt groups by type with header" do
+    store = V3::MemoryStore.new
+    store.upsert(:user,    "role",    description: "Senior dev",   body: "body1", provenance: nil)
+    store.upsert(:project, "roadmap", description: "Q2 roadmap",   body: "body2", provenance: nil)
+
+    output = store.render_index_for_prompt
+
+    assert_includes output, "## user"
+    assert_includes output, "## feedback"
+    assert_includes output, "## project"
+    assert_includes output, "## reference"
+    assert output.index("## user") < output.index("role")
+  end
+
+  test "render_index_for_prompt renders one line per memory as 'slug — description (updated ...)'" do
+    store = V3::MemoryStore.new
+    store.upsert(:user, "role", description: "Senior dev", body: "body", provenance: nil)
+
+    output = store.render_index_for_prompt
+
+    assert_match(/- role — Senior dev \(updated .+\)/, output)
+  end
+
+  test "render_index_for_prompt alphabetizes entries within a type" do
+    store = V3::MemoryStore.new
+    store.upsert(:user, "zebra", description: "z", body: "b", provenance: nil)
+    store.upsert(:user, "alpha", description: "a", body: "b", provenance: nil)
+    store.upsert(:user, "mango", description: "m", body: "b", provenance: nil)
+
+    output = store.render_index_for_prompt
+    user_section = output.split("## user")[1].to_s.split("## ")[0]
+    positions = %w[alpha mango zebra].map { |slug| user_section.index(slug) }
+
+    assert positions.each_cons(2).all? { |a, b| a < b }, "expected alphabetical order, got: #{positions.inspect}"
+  end
+
+  test "render_index_for_prompt does NOT include memory bodies" do
+    store = V3::MemoryStore.new
+    store.upsert(:user, "role", description: "Senior dev", body: "SECRET_BODY_CONTENT", provenance: nil)
+
+    output = store.render_index_for_prompt
+
+    refute_includes output, "SECRET_BODY_CONTENT"
+  end
+
+  test "render_index_for_prompt renders empty type sections with (none)" do
+    output = V3::MemoryStore.new.render_index_for_prompt
+    assert_includes output, "## user"
+    assert_match(/## user\s*\n\s*_\(none\)_/, output)
+  end
+
+  test "render_index_for_prompt exclude_ids omits specified rows" do
+    store = V3::MemoryStore.new
+    store.upsert(:user, "keep",    description: "k", body: "b", provenance: nil)
+    result_b = store.upsert(:user, "exclude", description: "e", body: "b", provenance: nil)
+
+    output = store.render_index_for_prompt(exclude_ids: [result_b[:memory].id])
+
+    assert_includes output, "keep"
+    refute_includes output, "exclude"
+  end
+
+  test "render_index_for_prompt recency formatter covers minutes, hours, days, just now" do
+    store = V3::MemoryStore.new
+    result = store.upsert(:user, "fresh", description: "f", body: "b", provenance: nil)
+
+    assert_match(/just now/, store.render_index_for_prompt)
+
+    result[:memory].update_column(:updated_at, 5.minutes.ago)
+    assert_match(/5m ago/, store.render_index_for_prompt)
+
+    result[:memory].update_column(:updated_at, 3.hours.ago)
+    assert_match(/3h ago/, store.render_index_for_prompt)
+
+    result[:memory].update_column(:updated_at, 2.days.ago)
+    assert_match(/2d ago/, store.render_index_for_prompt)
+  end
 end
