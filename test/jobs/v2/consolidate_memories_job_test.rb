@@ -3,6 +3,11 @@ require "test_helper"
 class V2::ConsolidateMemoriesJobTest < ActiveJob::TestCase
   include MemoryStoreHelper
 
+  setup do
+    Turbo::StreamsChannel.stubs(:broadcast_append_to)
+    Turbo::StreamsChannel.stubs(:broadcast_replace_to)
+  end
+
   teardown { RubyLLMStub.reset_consolidation!(V2::ConsolidationAgent) }
 
   test "creates ConsolidationEvent with correct counts" do
@@ -79,6 +84,26 @@ class V2::ConsolidateMemoriesJobTest < ActiveJob::TestCase
       event = ConsolidationEvent.find_by!(chat_id: chat.id, user_message_count: 15)
       assert_nil   event.error
       assert_equal 1, event.saves_count
+    end
+  end
+
+  test "broadcasts consolidation chip append and memories-panel replace" do
+    with_tmp_memory_root do
+      chat = Chat.create!(version: "v2")
+
+      RubyLLMStub.script_consolidation(V2::ConsolidationAgent) do |t|
+        t.tool_call V2::Tools::SaveMemory, type: "user", slug: "role",
+                    description: "d", body: "b"
+      end
+
+      Turbo::StreamsChannel.expects(:broadcast_append_to).with(
+        "chat_#{chat.id}", has_entries(target: "messages", partial: "v2/chats/consolidation_chip")
+      ).once
+      Turbo::StreamsChannel.expects(:broadcast_replace_to).with(
+        "chat_#{chat.id}", has_entries(target: "memories-panel", partial: "v2/memories/panel")
+      ).once
+
+      V2::ConsolidateMemoriesJob.perform_now(chat_id: chat.id, boundary_user_count: 15)
     end
   end
 end
