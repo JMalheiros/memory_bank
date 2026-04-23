@@ -79,8 +79,10 @@ module RubyLLMStub
         agent_class.singleton_class.send(:alias_method, :__original_consolidate!, :consolidate!)
       end
 
-      agent_class.define_singleton_method(:consolidate!) do |chat:, boundary:|
-        turn    = RubyLLMStub.consolidation_scripts[agent_class]
+      agent_class.define_singleton_method(:consolidate!) do |**kwargs|
+        chat     = kwargs[:chat]
+        boundary = kwargs[:boundary] || kwargs[:boundary_user_count]
+        turn     = RubyLLMStub.consolidation_scripts[agent_class]
         boundary_msg = agent_class.respond_to?(:boundary_message) ? agent_class.boundary_message(chat: chat, boundary: boundary) : nil
         results = turn.tool_calls.map do |tc|
           tool = RubyLLMStub.build_tool(tc[:tool_class], chat: chat, message: boundary_msg)
