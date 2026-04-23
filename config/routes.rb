@@ -41,4 +41,10 @@ Rails.application.routes.draw do
     delete "memories/:type/:slug",  to: "memories#destroy",
            constraints: { type: /user|feedback|project|reference/ }
   end
+
+  namespace :v4 do
+    resources :chats, only: %i[index show create destroy] do
+      resources :messages, only: %i[create]
+    end
+  end
 end
