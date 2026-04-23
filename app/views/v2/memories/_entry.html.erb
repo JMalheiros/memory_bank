@@ -1,6 +1,9 @@
-<article class="memory-entry" data-action="click->memory-drawer#open"
-         data-type="<%= type %>" data-slug="<%= entry.slug %>"
-         data-description="<%= entry.description %>" data-body="<%= entry.body %>">
-  <strong><%= entry.slug %></strong>
-  <p><%= entry.description %></p>
+<article class="memory-entry cursor-pointer rounded-md border border-zinc-200 bg-white px-3 py-2 hover:border-primary-300 hover:bg-primary-50/40 transition-colors"
+         data-action="click->memory-drawer#open"
+         data-type="<%= type %>"
+         data-slug="<%= entry.slug %>"
+         data-description="<%= entry.description %>"
+         data-body="<%= entry.body %>">
+  <strong class="block text-sm font-semibold text-zinc-900"><%= entry.slug %></strong>
+  <p class="mt-1 text-xs text-zinc-600 line-clamp-2"><%= entry.description %></p>
 </article>
