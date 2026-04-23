@@ -24,9 +24,11 @@ module V2
         return err("body required")                 if body.to_s.strip.empty?
         return err("body too long (max #{MAX_BODY_CHARS} chars); rewrite more tightly") if body.to_s.length > MAX_BODY_CHARS
 
+        normalized_body = normalize_body(body)
+
         store   = V1::MemoryStore.new
         existed = !store.find(type_sym, slug).nil?
-        store.upsert(type_sym, slug, description: description, body: body)
+        store.upsert(type_sym, slug, description: description, body: normalized_body)
 
         {ok: true, type: type, slug: slug, created: !existed}
       rescue => e
@@ -37,6 +39,15 @@ module V2
       private
 
       def err(message) = {ok: false, error: message}
+
+      def normalize_body(raw)
+        raw.to_s
+           .gsub(/[ \t]+(?=\n)/, "")   # strip trailing spaces/tabs on each line
+           .gsub(/\n{3,}/, "\n\n")     # collapse blank-line runs
+           .gsub(/\A\s*\n/, "")        # trim leading blank lines
+           .gsub(/\n\s*\z/, "\n")      # trim trailing blank lines (keep exactly one newline? actually rstrip)
+           .rstrip
+      end
     end
   end
 end

@@ -43,4 +43,39 @@ class V2::Tools::SaveMemoryTest < ActiveSupport::TestCase
       assert_match(/unknown type/i, result[:error])
     end
   end
+
+  test "collapses runs of blank lines to a single blank line" do
+    with_tmp_memory_root do
+      V2::Tools::SaveMemory.new.execute(
+        type: "user", slug: "role",
+        description: "d", body: "first line\n\n\n\nsecond line"
+      )
+      stored = V1::MemoryStore.new.find(:user, "role").body
+      assert_includes stored, "first line\n\nsecond line"
+      refute_match(/\n\n\n/, stored)
+    end
+  end
+
+  test "strips trailing whitespace from each line" do
+    with_tmp_memory_root do
+      V2::Tools::SaveMemory.new.execute(
+        type: "user", slug: "role",
+        description: "d", body: "hello   \nworld   "
+      )
+      stored = V1::MemoryStore.new.find(:user, "role").body
+      refute_match(/ +\n/, stored)
+      refute_match(/ +\z/, stored.strip + "\n")
+    end
+  end
+
+  test "trims leading and trailing blank lines" do
+    with_tmp_memory_root do
+      V2::Tools::SaveMemory.new.execute(
+        type: "user", slug: "role",
+        description: "d", body: "\n\n  hello\n\n"
+      )
+      stored = V1::MemoryStore.new.find(:user, "role").body.strip
+      assert_equal "hello", stored
+    end
+  end
 end
