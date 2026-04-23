@@ -15,7 +15,7 @@
 - Commit at the end of every task. Keep commits small and self-describing.
 - Gemini is never called in tests — extend the `RubyLLMStub` in Task 8 for V3 agents.
 - Do not modify anything under `app/.../v1/`, `app/.../v2/`, `test/.../v1/`, `test/.../v2/`, or the V1/V2 route blocks in `config/routes.rb`. V1 and V2 are frozen.
-- V1 is the model for UI copy-paste (V2 views don't exist yet in this repo). Follow V1's three-column layout and `turbo_stream_from dom_id(@chat)` pattern.
+- V1 and V2 are both good templates for UI partials — the three-column layout, `turbo_stream_from dom_id(@chat)` pattern, and timeline merging are established in both. The V3 view partials below are near-copies of V2's where the shape overlaps.
 
 ---
 
