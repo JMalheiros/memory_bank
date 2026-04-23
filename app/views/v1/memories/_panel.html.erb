@@ -1,12 +1,21 @@
-<section id="memories-panel" data-controller="memory-drawer">
+<section id="memories-panel" data-controller="memory-drawer" class="flex flex-col gap-3">
   <% V1::MemoryStore::TYPES.each do |type| %>
-    <details open>
-      <summary><strong><%= type.to_s.capitalize %></strong></summary>
-      <% Array(memories[type]).each do |entry| %>
-        <%= render "v1/memories/entry", type: type, entry: entry %>
-      <% end %>
-      <%= render "v1/memories/drawer", type: type, entry: nil %>
-      <button type="button" data-action="memory-drawer#openNew" data-type="<%= type %>">+ New</button>
+    <details open class="rounded-md border border-zinc-200">
+      <summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 rounded-md marker:text-zinc-400">
+        <strong class="font-semibold"><%= type.to_s.capitalize %></strong>
+      </summary>
+      <div class="px-3 pb-3 pt-1 flex flex-col gap-2">
+        <% Array(memories[type]).each do |entry| %>
+          <%= render "v1/memories/entry", type: type, entry: entry %>
+        <% end %>
+        <button type="button"
+                data-action="memory-drawer#openNew"
+                data-type="<%= type %>"
+                class="self-start text-sm text-primary-700 hover:text-primary-800 hover:underline underline-offset-2">
+          + New
+        </button>
+      </div>
     </details>
   <% end %>
+  <%= render "v1/memories/drawer", type: nil, entry: nil %>
 </section>

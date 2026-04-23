@@ -1,5 +1,7 @@
-<section class="chats-list"><em>Memories</em></section>
-<section class="chat-thread">
+<section class="border-r border-zinc-200 p-4">
+  <em class="text-sm text-zinc-500">Memories</em>
+</section>
+<section class="p-6 overflow-y-auto">
   <%= render "v1/memories/panel", memories: @memories %>
 </section>
-<aside class="memories-panel"></aside>
+<aside class="border-l border-zinc-200"></aside>
