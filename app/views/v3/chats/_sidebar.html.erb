@@ -1,0 +1,6 @@
+<nav aria-label="Chats">
+  <% chats.each do |chat| %>
+    <%= link_to (chat.title.presence || "Untitled"), v3_chat_path(chat),
+        class: ("active" if current_chat&.id == chat.id) %>
+  <% end %>
+</nav>

@@ -1,0 +1,13 @@
+<section id="memories-panel">
+  <% Memory::TYPES.each do |type| %>
+    <details open>
+      <summary><strong><%= type.to_s.capitalize %></strong></summary>
+      <% Array(memories[type.to_sym]).each do |entry| %>
+        <article class="memory-entry" data-type="<%= type %>" data-slug="<%= entry.slug %>">
+          <strong><%= entry.slug %></strong>
+          <p><%= entry.description %></p>
+        </article>
+      <% end %>
+    </details>
+  <% end %>
+</section>
