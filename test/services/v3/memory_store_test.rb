@@ -94,8 +94,19 @@ class V3::MemoryStoreTest < ActiveSupport::TestCase
     # Simulate a race: two near-simultaneous upserts for the same (type, slug).
     @store.upsert(:user, "role", description: "d", body: "first", provenance: nil)
 
-    # Bypass the find-or-initialize path to force the unique-index collision.
-    @store.stub :fetch_or_build, Memory.new(type_tag: "user", slug: "role", description: "d", body: "second") do
+    # Build a colliding AR object whose save! raises RecordNotUnique once (DB-level
+    # collision), bypassing model validations to keep the rescue clause narrow.
+    colliding = Memory.new(type_tag: "user", slug: "role", description: "d", body: "second")
+    raised    = false
+    colliding.define_singleton_method(:save!) do |*args, **kw|
+      unless raised
+        raised = true
+        raise ActiveRecord::RecordNotUnique, "simulated DB unique collision"
+      end
+      super(*args, **kw)
+    end
+
+    @store.stub :fetch_or_build, colliding do
       result = @store.upsert(:user, "role", description: "d", body: "third", provenance: nil)
       assert result[:memory].persisted?
       assert_equal "third", result[:memory].body

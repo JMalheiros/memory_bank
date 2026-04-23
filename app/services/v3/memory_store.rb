@@ -19,7 +19,7 @@ module V3
 
       begin
         memory.save!
-      rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+      rescue ActiveRecord::RecordNotUnique => e
         memory = Memory.find_by!(type_tag: type.to_s, slug: slug)
         memory.update!(description: description, body: body)
         stamp_provenance(memory, provenance, created: false)
@@ -59,20 +59,6 @@ module V3
         lines << ""
       end
       lines.join("\n").rstrip + "\n"
-    end
-
-    # Minitest 5-compatible stub shim (Minitest 6 removed Object#stub).
-    # Used only in tests to simulate a race-condition collision.
-    def stub(name, val_or_callable, &block)
-      new_name  = :"__v3_stub__#{name}"
-      metaclass = class << self; self; end
-      metaclass.alias_method new_name, name
-      metaclass.define_method(name) { |*_args, **_kw| val_or_callable }
-      block.call(self)
-    ensure
-      metaclass.undef_method name
-      metaclass.alias_method name, new_name
-      metaclass.undef_method new_name
     end
 
     private
