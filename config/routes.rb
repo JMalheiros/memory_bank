@@ -15,4 +15,17 @@ Rails.application.routes.draw do
     delete "memories/:type/:slug",  to: "memories#destroy",
            constraints: { type: /user|feedback|project|reference/ }
   end
+
+  namespace :v2 do
+    resources :chats, only: %i[index show create destroy] do
+      resources :messages, only: %i[create]
+    end
+
+    get    "memories",              to: "memories#index",   as: :memories
+    post   "memories",              to: "memories#create"
+    patch  "memories/:type/:slug",  to: "memories#update",  as: :memory,
+           constraints: { type: /user|feedback|project|reference/ }
+    delete "memories/:type/:slug",  to: "memories#destroy",
+           constraints: { type: /user|feedback|project|reference/ }
+  end
 end

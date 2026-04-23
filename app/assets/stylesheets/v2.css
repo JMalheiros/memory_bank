@@ -1,0 +1,17 @@
+.v1-app .consolidation-chip {
+  align-self: center;
+  max-width: 70ch;
+  margin: 0.5rem 0;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  color: #6b7280;
+  background: transparent;
+  border-top: 1px dashed #e5e7eb;
+  border-bottom: 1px dashed #e5e7eb;
+  text-align: center;
+  border-radius: 0;
+}
+.v1-app .consolidation-chip.error {
+  color: #b91c1c;
+  border-color: #fecaca;
+}

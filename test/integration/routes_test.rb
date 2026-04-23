@@ -19,4 +19,30 @@ class RoutesTest < ActionDispatch::IntegrationTest
       Rails.application.routes.recognize_path("/v1/memories/bogus/x", method: :patch)
     end
   end
+
+  test "v2 chats index routes" do
+    assert_routing "/v2/chats", controller: "v2/chats", action: "index"
+  end
+
+  test "v2 messages nested under chats" do
+    assert_routing(
+      { method: "post", path: "/v2/chats/1/messages" },
+      controller: "v2/messages", action: "create", chat_id: "1"
+    )
+  end
+
+  test "v2 memory update route requires known type" do
+    assert_routing(
+      { method: "patch", path: "/v2/memories/user/role" },
+      controller: "v2/memories", action: "update", type: "user", slug: "role"
+    )
+    assert_raises(ActionController::RoutingError) do
+      Rails.application.routes.recognize_path("/v2/memories/bogus/x", method: :patch)
+    end
+  end
+
+  test "root still redirects to /v1/chats (V2 is opt-in)" do
+    get "/"
+    assert_redirected_to "/v1/chats"
+  end
 end
