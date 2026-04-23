@@ -1,6 +1,11 @@
 <%= form_with url: v2_chat_messages_path(chat), method: :post,
-              data: { controller: "chat-form" }, class: "composer" do |f| %>
-  <%= f.text_area :content, placeholder: "Message", rows: 2,
-                  data: { "chat-form-target": "textarea" } %>
-  <%= f.submit "Send" %>
+              data: { controller: "chat-form" },
+              class: "composer sticky bottom-0 border-t border-zinc-200 bg-white p-4 flex gap-2 items-end" do |f| %>
+  <%= f.text_area :content,
+        placeholder: "Message",
+        rows: 2,
+        data: { "chat-form-target": "textarea" },
+        class: "flex-1 resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-zinc-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" %>
+  <%= f.submit "Send",
+        class: "inline-flex items-center rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50" %>
 <% end %>

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html class="h-full">
   <head>
     <title>Memory Bank · V2</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <%= stylesheet_link_tag "v1", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "v2", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body>
-    <main class="v1-app">
+  <body class="h-full bg-white text-zinc-900 antialiased">
+    <main class="grid h-screen grid-cols-[260px_1fr_340px] bg-white">
       <%= yield %>
     </main>
   </body>

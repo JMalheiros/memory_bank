@@ -1,4 +1,11 @@
-<div class="consolidation-chip<%= " error" if event.error %>"
+<%
+  chip_classes = if event.error
+                   "border-red-200 text-red-700"
+                 else
+                   "border-zinc-200 text-zinc-500"
+                 end
+%>
+<div class="consolidation-chip<%= " error" if event.error %> self-center my-2 max-w-[70ch] border-y border-dashed px-3 py-1 text-center text-xs <%= chip_classes %>"
      id="<%= dom_id(event) %>"
      title="<%= event.summary_operations.map { |o| "#{o['op']} #{o['type']}/#{o['slug']}" }.join("\n") %>">
   <% if event.error %>

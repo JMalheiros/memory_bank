@@ -1,4 +1,4 @@
-<span class="tool-call-chip">
+<span class="tool-call-chip inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-700 mt-1">
   <%= tool_call.name %>
   <% if tool_call.arguments["type"] && tool_call.arguments["slug"] %>
     &rarr; <%= tool_call.arguments["type"] %>/<%= tool_call.arguments["slug"] %>
