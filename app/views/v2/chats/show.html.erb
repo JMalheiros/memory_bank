@@ -1,0 +1,23 @@
+<section class="chats-list">
+  <%= render "sidebar", chats: @chats, current_chat: @chat %>
+  <%= button_to "New chat", v2_chats_path, method: :post %>
+</section>
+
+<section class="chat-thread" id="chat-thread">
+  <%= turbo_stream_from "chat_#{@chat.id}" %>
+  <div id="messages">
+    <% @timeline.each do |item| %>
+      <% case item
+         when Message %>
+           <%= render "v2/chats/message", message: item %>
+         <% when ConsolidationEvent %>
+           <%= render "v2/chats/consolidation_chip", event: item %>
+      <% end %>
+    <% end %>
+  </div>
+  <%= render "composer", chat: @chat %>
+</section>
+
+<aside class="memories-panel" id="memories-panel">
+  <%= render "v2/memories/panel", memories: @memories %>
+</aside>

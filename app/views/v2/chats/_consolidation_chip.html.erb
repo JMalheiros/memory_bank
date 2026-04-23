@@ -1,0 +1,10 @@
+<div class="consolidation-chip<%= " error" if event.error %>"
+     id="<%= dom_id(event) %>"
+     title="<%= event.summary_operations.map { |o| "#{o['op']} #{o['type']}/#{o['slug']}" }.join("\n") %>">
+  <% if event.error %>
+    &mdash; Memory consolidation failed at message <%= event.user_message_count %> &mdash;
+  <% else %>
+    &mdash; Memory consolidated at message <%= event.user_message_count %> &mdash;
+    <%= event.saves_count %> added &middot; <%= event.updates_count %> updated &middot; <%= event.deletes_count %> removed
+  <% end %>
+</div>

@@ -1,0 +1,6 @@
+<%= form_with url: v2_chat_messages_path(chat), method: :post,
+              data: { controller: "chat-form" }, class: "composer" do |f| %>
+  <%= f.text_area :content, placeholder: "Message", rows: 2,
+                  data: { "chat-form-target": "textarea" } %>
+  <%= f.submit "Send" %>
+<% end %>

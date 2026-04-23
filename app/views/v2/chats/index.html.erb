@@ -1,0 +1,10 @@
+<section class="chats-list">
+  <%= render "sidebar", chats: @chats, current_chat: nil %>
+  <%= button_to "New chat", v2_chats_path, method: :post %>
+</section>
+<section class="chat-thread empty-state">
+  <p>Pick a chat or start a new one.</p>
+</section>
+<aside class="memories-panel" id="memories-panel">
+  <em>No chat selected.</em>
+</aside>
