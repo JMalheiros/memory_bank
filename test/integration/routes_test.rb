@@ -45,4 +45,13 @@ class RoutesTest < ActionDispatch::IntegrationTest
     get "/"
     assert_redirected_to "/v1/chats"
   end
+
+  test "V3 chats and memories routes resolve" do
+    assert_routing "/v3/chats",                  controller: "v3/chats",    action: "index"
+    assert_routing({method: :post, path: "/v3/chats"}, controller: "v3/chats", action: "create")
+    assert_routing({method: :post, path: "/v3/chats/1/messages"}, controller: "v3/messages", action: "create", chat_id: "1")
+    assert_routing "/v3/memories",                               controller: "v3/memories", action: "index"
+    assert_routing({method: :patch, path: "/v3/memories/user/role"}, controller: "v3/memories", action: "update", type: "user", slug: "role")
+    assert_routing({method: :delete, path: "/v3/memories/user/role"}, controller: "v3/memories", action: "destroy", type: "user", slug: "role")
+  end
 end
