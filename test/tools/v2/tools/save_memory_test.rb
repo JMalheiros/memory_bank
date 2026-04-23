@@ -78,4 +78,43 @@ class V2::Tools::SaveMemoryTest < ActiveSupport::TestCase
       assert_equal "hello", stored
     end
   end
+
+  test "returns skipped: true when body is identical to stored" do
+    with_tmp_memory_root do
+      tool = V2::Tools::SaveMemory.new
+      tool.execute(type: "user", slug: "role", description: "d", body: "hello world")
+      result = tool.execute(type: "user", slug: "role", description: "d", body: "hello world")
+      assert_equal({ok: true, type: "user", slug: "role", created: false, skipped: true}, result)
+    end
+  end
+
+  test "returns skipped: true when body has >= 80% Jaccard similarity to stored" do
+    with_tmp_memory_root do
+      tool = V2::Tools::SaveMemory.new
+      tool.execute(type: "user", slug: "role", description: "d", body: "one two three four five six seven eight nine ten")
+      result = tool.execute(type: "user", slug: "role", description: "d", body: "one two three four five six seven eight nine")
+      assert result[:skipped], "expected skipped on 90% similar body, got #{result.inspect}"
+    end
+  end
+
+  test "does not skip when similarity is below 80%" do
+    with_tmp_memory_root do
+      tool = V2::Tools::SaveMemory.new
+      tool.execute(type: "user", slug: "role", description: "d", body: "one two three four five")
+      result = tool.execute(type: "user", slug: "role", description: "d", body: "six seven eight nine ten")
+      refute result[:skipped]
+      assert_equal false, result[:created]  # existing slug, real update
+    end
+  end
+
+  test "does not skip when slug is new" do
+    with_tmp_memory_root do
+      result = V2::Tools::SaveMemory.new.execute(
+        type: "user", slug: "role",
+        description: "d", body: "hello world"
+      )
+      assert_equal true, result[:created]
+      refute result[:skipped]
+    end
+  end
 end
