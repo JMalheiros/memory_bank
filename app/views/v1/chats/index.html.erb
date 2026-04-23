@@ -1,10 +1,14 @@
-<section class="chats-list">
+<section class="flex flex-col gap-2 border-r border-zinc-200 p-4 overflow-y-auto">
+  <%= button_to "New chat", v1_chats_path, method: :post,
+        form: { class: "contents" },
+        class: "inline-flex items-center justify-center rounded-md bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500" %>
   <%= render "sidebar", chats: @chats, current_chat: nil %>
-  <%= button_to "New chat", v1_chats_path, method: :post %>
 </section>
-<section class="chat-thread empty-state">
+
+<section class="flex flex-col gap-3 p-6 items-center justify-center text-zinc-500">
   <p>Pick a chat or start a new one.</p>
 </section>
-<aside class="memories-panel" id="memories-panel">
-  <em>No chat selected.</em>
+
+<aside id="memories-panel" class="flex flex-col gap-4 border-l border-zinc-200 p-4 overflow-y-auto bg-white">
+  <em class="text-sm text-zinc-500">No chat selected.</em>
 </aside>

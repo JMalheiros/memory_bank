@@ -1,6 +1,12 @@
-<nav aria-label="Chats">
+<nav aria-label="Chats" class="flex flex-col gap-1 text-sm">
   <% chats.each do |chat| %>
-    <%= link_to (chat.title.presence || "Untitled"), v1_chat_path(chat),
-        class: ("active" if current_chat&.id == chat.id) %>
+    <% active = current_chat&.id == chat.id %>
+    <%= link_to (chat.title.presence || "Untitled"),
+                v1_chat_path(chat),
+                class: [
+                  "block rounded-md px-3 py-2 truncate",
+                  (active ? "bg-primary-50 text-primary-700 font-medium" : "text-zinc-700 hover:bg-zinc-100"),
+                  ("active" if active)
+                ].compact.join(" ") %>
   <% end %>
 </nav>

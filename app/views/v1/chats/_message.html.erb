@@ -1,4 +1,12 @@
-<div class="message <%= message.role %>" id="<%= dom_id(message) %>">
+<%
+  role_classes = case message.role.to_s
+                 when "user"      then "self-end bg-primary-50 text-primary-900"
+                 when "assistant" then "self-start bg-zinc-100 text-zinc-900"
+                 else                  "self-center text-xs text-zinc-500"
+                 end
+%>
+<div class="message <%= message.role %> max-w-[70ch] rounded-lg px-3 py-2 text-sm leading-relaxed <%= role_classes %>"
+     id="<%= dom_id(message) %>">
   <p><%= simple_format(message.content) %></p>
   <% message.tool_calls.each do |tc| %>
     <%= render "v1/chats/tool_call_chip", tool_call: tc %>
