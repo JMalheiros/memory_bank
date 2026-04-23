@@ -1,4 +1,6 @@
-<section id="memories-panel" data-controller="memory-drawer">
+<section id="memories-panel"
+         data-controller="memory-drawer"
+         data-memory-drawer-base-url-value="/v2/memories">
   <% V1::MemoryStore::TYPES.each do |type| %>
     <details open>
       <summary><strong><%= type.to_s.capitalize %></strong></summary>

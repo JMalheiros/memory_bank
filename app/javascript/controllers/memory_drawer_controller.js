@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["drawer", "form", "typeField", "slugField", "descField", "bodyField"]
+  static values  = { baseUrl: { type: String, default: "/v1/memories" } }
 
   open(event) {
     const el = event.currentTarget
@@ -30,7 +31,7 @@ export default class extends Controller {
 
   deleteEntry() {
     if (!this.slugFieldTarget.value) return
-    const url = `/v1/memories/${this.typeFieldTarget.value}/${this.slugFieldTarget.value}`
+    const url = `${this.baseUrlValue}/${this.typeFieldTarget.value}/${this.slugFieldTarget.value}`
     fetch(url, {
       method: "DELETE",
       headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
@@ -46,13 +47,13 @@ export default class extends Controller {
     this.descFieldTarget.value = description
     this.bodyFieldTarget.value = body
     if (editing) {
-      this.formTarget.action = `/v1/memories/${type}/${slug}`
+      this.formTarget.action = `${this.baseUrlValue}/${type}/${slug}`
       this.formTarget.querySelector('input[name=_method]')?.remove()
       const methodInput = document.createElement("input")
       methodInput.type = "hidden"; methodInput.name = "_method"; methodInput.value = "patch"
       this.formTarget.prepend(methodInput)
     } else {
-      this.formTarget.action = "/v1/memories"
+      this.formTarget.action = this.baseUrlValue
       this.formTarget.querySelector('input[name=_method]')?.remove()
     }
     this.drawerTarget.hidden = false
