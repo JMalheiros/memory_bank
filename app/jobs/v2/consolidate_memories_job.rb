@@ -11,16 +11,24 @@ module V2
       return if existing && existing.error.blank?
       existing&.destroy
 
-      result = V2::ConsolidationAgent.consolidate!(chat: chat, boundary: boundary_user_count)
-
-      ConsolidationEvent.create!(
-        chat:               chat,
-        user_message_count: boundary_user_count,
-        saves_count:        result[:saves_count],
-        updates_count:      result[:updates_count],
-        deletes_count:      result[:deletes_count],
-        summary_operations: result[:summary_operations]
-      )
+      begin
+        result = V2::ConsolidationAgent.consolidate!(chat: chat, boundary: boundary_user_count)
+        ConsolidationEvent.create!(
+          chat:               chat,
+          user_message_count: boundary_user_count,
+          saves_count:        result[:saves_count],
+          updates_count:      result[:updates_count],
+          deletes_count:      result[:deletes_count],
+          summary_operations: result[:summary_operations]
+        )
+      rescue RubyLLM::Error => e
+        Rails.logger.error("[V2::ConsolidateMemoriesJob] #{e.class}: #{e.message}")
+        ConsolidationEvent.create!(
+          chat:               chat,
+          user_message_count: boundary_user_count,
+          error:              e.message
+        )
+      end
     end
   end
 end

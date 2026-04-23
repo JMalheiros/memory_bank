@@ -50,4 +50,35 @@ class V2::ConsolidateMemoriesJobTest < ActiveJob::TestCase
       assert_equal 0, ConsolidationEvent.count
     end
   end
+
+  test "records error when ConsolidationAgent raises" do
+    with_tmp_memory_root do
+      chat = Chat.create!(version: "v2")
+      V2::ConsolidationAgent.stubs(:consolidate!).raises(RubyLLM::Error.new("boom"))
+
+      V2::ConsolidateMemoriesJob.perform_now(chat_id: chat.id, boundary_user_count: 15)
+
+      event = ConsolidationEvent.find_by!(chat_id: chat.id, user_message_count: 15)
+      assert_equal "boom", event.error
+      assert_equal 0, event.saves_count
+    end
+  end
+
+  test "retries by overwriting a prior errored event" do
+    with_tmp_memory_root do
+      chat = Chat.create!(version: "v2")
+      ConsolidationEvent.create!(chat: chat, user_message_count: 15, error: "previous failure")
+
+      RubyLLMStub.script_consolidation(V2::ConsolidationAgent) do |t|
+        t.tool_call V2::Tools::SaveMemory, type: "user", slug: "role",
+                    description: "d", body: "b"
+      end
+
+      V2::ConsolidateMemoriesJob.perform_now(chat_id: chat.id, boundary_user_count: 15)
+
+      event = ConsolidationEvent.find_by!(chat_id: chat.id, user_message_count: 15)
+      assert_nil   event.error
+      assert_equal 1, event.saves_count
+    end
+  end
 end
