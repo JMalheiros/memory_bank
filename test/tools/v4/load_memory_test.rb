@@ -34,7 +34,10 @@ class V4::Tools::LoadMemoryTest < ActiveSupport::TestCase
   end
 
   test "return shape does NOT include description, provenance, or timestamps" do
-    @store.upsert(:user, "role", description: "Senior dev", body: "body", provenance: {chat_id: 1, message_id: 2})
+    chat    = Chat.create!(version: "v4")
+    message = chat.messages.create!(role: "user", content: "hi")
+    @store.upsert(:user, "role", description: "Senior dev", body: "body",
+                  provenance: {chat_id: chat.id, message_id: message.id})
     result = @tool.execute(type: "user", slug: "role")
 
     refute result.key?(:description), "result should not include description: #{result.inspect}"
