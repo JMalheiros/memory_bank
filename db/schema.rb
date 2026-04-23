@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_22_214111) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_23_021820) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -62,6 +62,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_22_214111) do
     t.index ["chat_id", "created_at"], name: "index_consolidation_events_on_chat_id_and_created_at"
     t.index ["chat_id", "user_message_count"], name: "index_consolidation_events_on_chat_id_and_user_message_count", unique: true
     t.index ["chat_id"], name: "index_consolidation_events_on_chat_id"
+  end
+
+  create_table "memories", force: :cascade do |t|
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.integer "created_by_chat_id"
+    t.integer "created_by_message_id"
+    t.string "description", limit: 140, null: false
+    t.integer "last_updated_by_chat_id"
+    t.integer "last_updated_by_message_id"
+    t.string "slug", limit: 64, null: false
+    t.string "type_tag", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_chat_id"], name: "index_memories_on_created_by_chat_id"
+    t.index ["created_by_message_id"], name: "index_memories_on_created_by_message_id"
+    t.index ["last_updated_by_chat_id"], name: "index_memories_on_last_updated_by_chat_id"
+    t.index ["last_updated_by_message_id"], name: "index_memories_on_last_updated_by_message_id"
+    t.index ["type_tag", "slug"], name: "index_memories_on_type_tag_and_slug", unique: true
+    t.index ["type_tag"], name: "index_memories_on_type_tag"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -123,6 +142,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_22_214111) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "chats", "models"
   add_foreign_key "consolidation_events", "chats"
+  add_foreign_key "memories", "chats", column: "created_by_chat_id"
+  add_foreign_key "memories", "chats", column: "last_updated_by_chat_id"
+  add_foreign_key "memories", "messages", column: "created_by_message_id"
+  add_foreign_key "memories", "messages", column: "last_updated_by_message_id"
   add_foreign_key "messages", "chats"
   add_foreign_key "messages", "models"
   add_foreign_key "messages", "tool_calls"
