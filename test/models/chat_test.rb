@@ -17,4 +17,12 @@ class ChatTest < ActiveSupport::TestCase
     indexes = ActiveRecord::Base.connection.indexes(:chats)
     assert indexes.any? { |i| i.columns == ["version"] }, "expected index on chats.version"
   end
+
+  test "destroys dependent consolidation_events" do
+    chat = Chat.create!(version: "v2")
+    ConsolidationEvent.create!(chat: chat, user_message_count: 15)
+    assert_difference -> { ConsolidationEvent.count }, -1 do
+      chat.destroy
+    end
+  end
 end
