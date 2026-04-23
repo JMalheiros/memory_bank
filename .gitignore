@@ -37,3 +37,7 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+# Compiled Tailwind CSS (rebuilt by `bin/dev` and `assets:precompile`).
+/app/assets/builds/*
+!/app/assets/builds/.keep
