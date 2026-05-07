@@ -43,7 +43,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 1.2"
 
 # LLM interface for chat + tool calling
-gem "ruby_llm", "~> 1.14"
+gem "ruby_llm", "~> 1.15"
 gem "ruby_llm-schema", "~> 0.3"
 
 group :development, :test do
